@@ -1,0 +1,21 @@
+{
+  "title": "Input",
+  "type": "object",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "startUrls": {
+        "title": "Start URLs",
+        "type": "array",
+        "description": "Pages to start scraping from.",
+        "editor": "requestListSources",
+        "default": [
+          { "url": "https://house.jumia.co.ke/" }
+        ]
+      },
+      "maxItems": { "type": "integer", "default": 100, "minimum": 1, "maximum": 1000 },
+      "proxyType": { "type": "string", "enum": ["SHADER", "RESIDENTIAL", "NONE"], "default": "SHADER" }
+    },
+    "required": ["startUrls"]
+  }
+}

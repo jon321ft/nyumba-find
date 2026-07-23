@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nyumba Find — Admin Panel</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      --red: #DC2626;
+      --red-dark: #B91C1C;
+      --orange: #F59E0B;
+    }
+    body { background: var(--gray-100); }
+    .admin-header {
+      background: var(--gray-900);
+      color: var(--white);
+      padding: 1rem 0;
+    }
+    .admin-header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-header h1 { font-size: 1.25rem; }
+    .admin-header a { color: var(--white); margin-left: 1rem; }
+    .admin-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .admin-table th {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      padding: 0.75rem 0.5rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    .admin-table td {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      vertical-align: middle;
+    }
+    .admin-table tr:hover { background: var(--gray-50); }
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.75rem;
+    }
+    .btn-red { background: var(--red); color: var(--white); }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-orange:hover { background: #D97706; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal h2 { margin-bottom: 1.25rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .form-grid input,
+    .form-grid select,
+    .form-grid textarea {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+    }
+    .form-grid input:focus,
+    .form-grid select:focus,
+    .form-grid textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-pale);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    /* Login */
+    #loginScreen {
+      max-width: 400px;
+      margin: 4rem auto;
+      text-align: center;
+    }
+    #loginScreen input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    #loginScreen .error {
+      color: var(--red);
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .stat-box .label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid var(--gray-200);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="container">
+      <h1>🏠 Nyumba Find — Admin Panel</h1>
+      <div>
+        <a href="/" target="_blank">View App</a>
+        <a href="#" id="logoutBtn" style="color:var(--orange);">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container" style="padding-top: 2rem;">
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="admin-card">
+      <h2>🔐 Admin Login</h2>
+      <p style="color: var(--gray-500); margin-bottom: 1rem;">Enter the admin password to manage listings.</p>
+      <input type="password" id="passwordInput" placeholder="Password" />
+      <div id="loginError" class="error"></div>
+      <button id="loginBtn" class="btn btn-primary" style="width: 100%;">Log In</button>
+    </div>
+
+    <!-- DASHBOARD (hidden until login) -->
+    <div id="dashboard" class="hidden">
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="num" id="statTotal">0</div>
+          <div class="label">Total</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statRent">0</div>
+          <div class="label">For Rent</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statSale">0</div>
+          <div class="label">For Sale</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statSources">0</div>
+          <div class="label">Sources</div>
+        </div>
+      </div>
+
+      <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>📋 All Listings</h2>
+        <button id="addBtn" class="btn btn-primary">+ Add New</button>
+      </div>
+
+      <div class="admin-card" style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Location</th>
+              <th>Price (KES)</th>
+              <th>Type</th>
+              <th>Beds</th>
+              <th>Source</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="listingsBody">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+        <div id="loadingRow" style="text-align:center; padding:2rem;">
+          <span class="spinner"></span> Loading...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL (add/edit) -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+      <h2 id="modalTitle">Add Listing</h2>
+      <form id="modalForm" class="form-grid">
+        <div class="full">
+          <label for="editTitle">Title</label>
+          <input type="text" id="editTitle" required />
+        </div>
+        <div>
+          <label for="editLocation">Location (full)</label>
+          <input type="text" id="editLocation" />
+        </div>
+        <div>
+          <label for="editArea">Area</label>
+          <input type="text" id="editArea" />
+        </div>
+        <div>
+          <label for="editPrice">Price (KES)</label>
+          <input type="number" id="editPrice" min="0" />
+        </div>
+        <div>
+          <label for="editType">Type</label>
+          <select id="editType">
+            <option value="rent">For Rent</option>
+            <option value="sale">For Sale</option>
+          </select>
+        </div>
+        <div>
+          <label for="editBedrooms">Bedrooms</label>
+          <input type="number" id="editBedrooms" min="0" />
+        </div>
+        <div>
+          <label for="editBathrooms">Bathrooms</label>
+          <input type="number" id="editBathrooms" min="0" />
+        </div>
+        <div>
+          <label for="editPropertyType">Property Type</label>
+          <input type="text" id="editPropertyType" placeholder="Apartment, House, Studio..." />
+        </div>
+        <div class="full">
+          <label for="editAmenities">Amenities (comma-separated)</label>
+          <input type="text" id="editAmenities" placeholder="Parking, WiFi, Security..." />
+        </div>
+        <div class="full">
+          <label for="editContact">Contact Phone</label>
+          <input type="text" id="editContact" placeholder="0712345678" />
+        </div>
+        <div class="full">
+          <label for="editPhoto">Photo URL</label>
+          <input type="url" id="editPhoto" placeholder="https://..." />
+        </div>
+        <div class="full">
+          <label for="editLink">Original Listing URL</label>
+          <input type="url" id="editLink" placeholder="https://..." />
+        </div>
+        <div class="full">
+          <label for="editSource">Source</label>
+          <input type="text" id="editSource" list="sourceList" placeholder="property24.co.ke" />
+          <datalist id="sourceList">
+            <option value="property24.co.ke">
+            <option value="buyrentkenya.com">
+            <option value="jumia.co.ke">
+            <option value="ghetto.co.ke">
+            <option value="hauzisha.co.ke">
+            <option value="manual">
+          </datalist>
+        </div>
+      </form>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn btn-ghost">Cancel</button>
+        <button id="modalSave" class="btn btn-primary">Save Listing</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

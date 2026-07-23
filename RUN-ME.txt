@@ -1,0 +1,21 @@
+# ============================================================
+# HOW TO RUN NYUMBA FIND — Windows PowerShell
+# ============================================================
+# Copy-paste each line one at a time, in order.
+
+# 1. Go to the project folder (note: it has SPACES so use quotes)
+cd "C:\Users\Jonnj\OneDrive\Documentos\Default Project\nyumba-find"
+
+# 2. Confirm you're in the right place — should show package.json
+dir package.json
+
+# 3. Install dependencies (already done once, but safe to re-run)
+npm install
+
+# 4. Start the server
+npm start
+
+# 5. Open this URL in your browser:
+#    http://127.0.0.1:3000
+
+# To stop the server: press Ctrl+C in the terminal

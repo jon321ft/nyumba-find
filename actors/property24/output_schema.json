@@ -1,0 +1,27 @@
+{
+  "title": "Listing",
+  "type": "object",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "id":          { "type": "string" },
+      "title":       { "type": "string" },
+      "location":    { "type": "string" },
+      "area":        { "type": "string" },
+      "price":       { "type": "integer" },
+      "currency":    { "type": "string" },
+      "type":        { "type": "string", "enum": ["rent", "sale"] },
+      "bedrooms":    { "type": "integer" },
+      "bathrooms":   { "type": "integer" },
+      "propertyType":{ "type": "string" },
+      "amenities":   { "type": "array", "items": { "type": "string" } },
+      "contact":     { "type": "string" },
+      "link":        { "type": "string" },
+      "source":      { "type": "string" },
+      "photo":       { "type": "string" },
+      "lat":         { "type": ["number", "null"] },
+      "lng":         { "type": ["number", "null"] },
+      "posted":      { "type": "string" }
+    }
+  }
+}

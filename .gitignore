@@ -1,0 +1,13 @@
+node_modules
+.env
+*.pem
+*.json
+!package.json
+!package-lock.json
+!data/listings.json
+!actors/**/input_schema.json
+!actors/**/output_schema.json
+!.actor/actor.json
+server.log
+server.err
+.DS_Store

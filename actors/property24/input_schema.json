@@ -1,0 +1,35 @@
+{
+  "title": "Input",
+  "type": "object",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "startUrls": {
+        "title": "Start URLs",
+        "type": "array",
+        "description": "Pages to start scraping from. Defaults to Property24 Kenya homepage listings.",
+        "editor": "requestListSources",
+        "default": [
+          { "url": "https://www.property24.co.ke/property-for-rent" },
+          { "url": "https://www.property24.co.ke/property-for-sale" }
+        ]
+      },
+      "maxItems": {
+        "title": "Max listings",
+        "type": "integer",
+        "description": "Stop after collecting this many listings.",
+        "default": 100,
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "proxyType": {
+        "title": "Proxy type",
+        "type": "string",
+        "enum": ["SHADER", "RESIDENTIAL", "NONE"],
+        "default": "SHADER",
+        "description": "Use residential proxy for best results. None only for local dev."
+      }
+    },
+    "required": ["startUrls"]
+  }
+}

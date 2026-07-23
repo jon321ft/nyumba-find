@@ -1,0 +1,12 @@
+{
+  "name": "nyumbafind-hauzisha-scraper",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "crawlee": "^3.10.0",
+    "playwright": "*"
+  },
+  "scripts": {
+    "start": "node main.js"
+  }
+}
